@@ -1,6 +1,4 @@
 import torch
-import lietorch
-import numpy as np
 
 from droid_net import DroidNet
 from depth_video import DepthVideo
