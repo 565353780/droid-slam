@@ -5,10 +5,11 @@ import os
 from tqdm import tqdm
 from typing import Optional, List
 
-from droid_slam_kernel.droid import Droid
+from droid_slam_kernel.droid_async import DroidAsync
 
 from droid_slam.Config.config import getConfig
 from droid_slam.Method.io import getImageSize, image_stream
+from droid_slam.Method.render import view_reconstruction
 
 class Detector(object):
     def __init__(
@@ -74,13 +75,13 @@ class Detector(object):
         for (t, image, intrinsics) in tqdm(image_stream(valid_image_file_path_list, calib)):
             if droid is None:
                 self.config.image_size = [image.shape[2], image.shape[3]]
-                droid = Droid(self.config)
+                droid = DroidAsync(self.config)
 
             droid.track(t, image, intrinsics=intrinsics)
 
         traj_est = droid.terminate(image_stream(valid_image_file_path_list, calib))
 
-        video = droid.video
+        video = droid.video2
 
         t = video.counter.value
         save_data = {
@@ -116,3 +117,9 @@ class Detector(object):
             image_file_path_list.append(image_file_path)
 
         return self.detectImageFiles(image_file_path_list, fxy)
+
+    def renderResult(
+        self,
+        result: dict,
+    ) -> List:
+        return view_reconstruction(result)
